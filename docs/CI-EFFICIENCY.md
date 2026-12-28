@@ -13,7 +13,7 @@ All numbers come from checked-in workflows on `main` `3fa4519` and from public A
 | `codeql.yml` | `push` to `main`, `pull_request` to `main`, weekly | 2 | no overlap on PR branches |
 | `dependency-review.yml` | `pull_request` | 1 | |
 | `scorecard.yml` | `push` to `main`, weekly | 1 | |
-| `add-to-project.yml`, `project-sync.yml` | `issues` | 1 | issue events only (#119) |
+| `project-sync.yml` | `issues` | 1 | issue events only (#119); `add-to-project.yml` removed 28.12.2026 |
 | `api106.yml` | `workflow_call` | — | private runner, not run by this repo's CI |
 | `manual-gpg-signing.yml` | `workflow_dispatch` | — | manual only |
 
