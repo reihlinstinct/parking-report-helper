@@ -504,13 +504,53 @@ def simple_commands(tokens: list[str]) -> list[list[str]]:
     return [c for c in commands if c]
 
 
+_WINDOWS_ABSOLUTE = re.compile(r"^[A-Za-z]:[\\/]")
+
+# The repository itself relocates a maintained lock in exactly two places, so the
+# rules still apply there: .github/workflows/api106.yml checks this repository out
+# a second time at helper/ and installs from that copy, and the Dockerfile COPYs
+# requirements/api.txt to /tmp/requirements/api.txt inside the image. Anything
+# else that merely ends in a lock path is a shadow path and must not count.
+LOCK_COPY_PREFIXES = ("helper/", "/tmp/")
+
+
+def _normalized(value: str) -> list[str] | None:
+    """Path segments relative to the repository root, or None if it escapes."""
+    parts: list[str] = []
+    for piece in value.replace("\\", "/").split("/"):
+        if piece in ("", "."):
+            continue
+        if piece == "..":
+            if not parts:
+                return None
+            parts.pop()
+            continue
+        parts.append(piece)
+    return parts
+
+
 def is_lock_path(value: str) -> str | None:
-    """The maintained lock a requirements path names, by path suffix."""
-    parts = [p for p in value.replace("\\", "/").split("/") if p not in ("", ".")]
-    for rel in LOCKS:
-        want = rel.split("/")
-        if parts[-len(want) :] == want:
-            return rel
+    """The maintained lock a requirements path names, anchored at the repo root.
+
+    Suffix matching let a shadow path name a maintained lock - an arbitrary
+    absolute path, a ".." segment walking out of the checkout, or a nested copy -
+    and suppress the maintained-lock rules. Only a path that normalizes to a lock
+    path relative to the repository root, or to one of the two declared copy
+    locations above, counts now.
+    """
+    if not value or _WINDOWS_ABSOLUTE.match(value):
+        return None
+    parts = _normalized(value)
+    if not parts:
+        return None
+    candidate = "/".join(parts)
+    if candidate in LOCKS:
+        return candidate
+    for prefix in LOCK_COPY_PREFIXES:
+        if candidate.startswith(prefix.strip("/") + "/"):
+            inner = candidate[len(prefix.strip("/")) + 1 :]
+            if inner in LOCKS:
+                return inner
     return None
 
 
