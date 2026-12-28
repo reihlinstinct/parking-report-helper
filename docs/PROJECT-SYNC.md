@@ -93,13 +93,17 @@ A future write path needs its own design review. It would need:
 - **Stale proposal:** a proposal reflects the board at read time. Check the
   board before applying it by hand.
 - **Issues only:** PR label and state changes produce no proposals.
-- **Workflow file trust:** the regression tests check `project-sync.yml` and
-  every other workflow that names `PROJECT_PAT`. They read the workflow text;
-  they do not model GitHub's runtime. The existing `add-to-project.yml` gets
-  `PROJECT_PAT` on `pull_request: opened`. On `pull_request` events, GitHub
-  runs the workflow file from the PR's merge ref, so a same-repository PR that
-  edits that file could change what receives the token. That workflow is not
-  changed here; it is tracked in a separate issue.
+- **Workflow file trust:** the regression tests check every workflow that
+  names `PROJECT_PAT`. They read the workflow text; they do not model GitHub's
+  runtime. `project-sync.yml` is the only such workflow since
+  `add-to-project.yml` was removed on 28.12.2026, and it runs on `issues`
+  events only, which always run the file from the default branch.
+- **Board 2 is unmanaged.** `add-to-project.yml` was the only thing that put
+  issues on `users/reihlinstinct/projects/2`. It had failed on every run since
+  25.11.2026 with bad credentials, so the board has not been fed since then.
+  Restoring it needs a classic PAT with project scope stored as `PROJECT_PAT`
+  plus a revert of the removal commit. This file only proposes board 6 changes
+  and never writes to any board.
 - **Events with no "before":** for these (e.g. `opened`, `edited`), existing
   values never get a proposal. A board that drifted while labels were edited
   some other way stays as it is until the next label or state event.

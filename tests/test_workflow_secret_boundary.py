@@ -228,14 +228,19 @@ class RepositoryWorkflowTests(unittest.TestCase):
             with self.subTest(workflow=path.name):
                 self.assertEqual(violations(path.read_text(encoding="utf-8")), [])
 
-    def test_add_to_project_is_issue_only_and_least_privilege(self):
-        text = (WORKFLOWS / "add-to-project.yml").read_text(encoding="utf-8")
-        self.assertEqual(workflow_triggers(text), ["issues"])
-        self.assertFalse(is_pr_triggered(text))
-        self.assertIn("permissions: {}", text)
-        self.assertNotIn("actions/checkout", text)
-        self.assertNotRegex(text, r"(?m)^\s*(- )?run:")
-        self.assertRegex(text, r"actions/add-to-project@[0-9a-f]{40}\b")
+    def test_add_to_project_is_gone_and_project_sync_is_the_only_token_holder(self):
+        # add-to-project.yml fed board 2 and was removed on 28.12.2026: every run
+        # since 25.11.2026 had failed with bad credentials, so the board had not
+        # been fed since then and removal lost nothing that worked. Board 2 is
+        # unmanaged until a working credential is decided on; restoring the
+        # workflow needs a classic PAT with project scope.
+        self.assertFalse((WORKFLOWS / "add-to-project.yml").exists())
+        holders = [
+            path.name
+            for path in self.workflow_files()
+            if "secrets.PROJECT_PAT" in path.read_text(encoding="utf-8")
+        ]
+        self.assertEqual(holders, ["project-sync.yml"])
 
 
 if __name__ == "__main__":
