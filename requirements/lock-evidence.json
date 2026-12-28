@@ -4,7 +4,7 @@
     "requirements/api.txt": {
       "command": "uv pip compile --universal --generate-hashes --python-version 3.11 pyproject.toml --extra api -o requirements/api.txt",
       "inputs_sha256": "2ad8d92c135130a40300718fa45182711e764470cb51833676758a87d4c2dd6d",
-      "lock_sha256": "1d9a1e12f0a4299f787f239823c135742415edf12617a10de519842c222b76fb"
+      "lock_sha256": "68aaac223dc33abd2b65737f28256546b2021a2b929d1830b5ab213f08942f07"
     },
     "requirements/build.txt": {
       "command": "uv pip compile --universal --generate-hashes --python-version 3.11 requirements/build.in -o requirements/build.txt",
@@ -13,13 +13,13 @@
     },
     "requirements/ci.txt": {
       "command": "uv pip compile --universal --generate-hashes --python-version 3.11 requirements/ci.in -c requirements/api.txt -o requirements/ci.txt",
-      "inputs_sha256": "e742415bfdce8e6c7e5ca30ece3ea26be2d119f77041164b2ff502e2d3fe35a7",
-      "lock_sha256": "8b9a94fb9628e8cacc136cab6880e017058165a3719e932ed4dda18fe35a566d"
+      "inputs_sha256": "d1b5cc53b53a6794610a8429896bf93e3428f334f7051f047628c02a954fea7a",
+      "lock_sha256": "e7de3bc222df0ee8b8165082cf85a28bbc36a180bd7c23311863604cff78b682"
     },
     "requirements/dev.txt": {
       "command": "uv pip compile --universal --generate-hashes --python-version 3.11 requirements/dev.in -c requirements/api.txt -c requirements/ci.txt -o requirements/dev.txt",
-      "inputs_sha256": "1c9027466881c1a86d51d12bf24a66877f5fc1609689956294cf8fc6bfbd43e5",
-      "lock_sha256": "d198b813f4a1f11219a549723a556c529c010634ff733ed895c875a1fcee7c32"
+      "inputs_sha256": "afb08e5f913d6fc35c22dae3d73b1f1aa8aa4e9bded9bb9f252697d9adba5ee8",
+      "lock_sha256": "9e51a00c6a671014f41bad975677ec37381fca20254d93b606741a19b1ec1e74"
     }
   },
   "version": 1

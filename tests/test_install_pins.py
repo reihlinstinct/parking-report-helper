@@ -329,7 +329,7 @@ class LockEvidenceTests(unittest.TestCase):
         self.assertEqual(self.errors(), [])
 
     def test_lock_version_edited_without_its_hash(self):
-        self.edit("requirements/ci.txt", "filelock==4.2.9", "filelock==4.2.10")
+        self.edit("requirements/ci.txt", "filelock==4.3.0", "filelock==4.3.1")
         self.assertError("changed since its recorded evidence")
         self.assertError("disagrees with requirements/api.txt")
 
