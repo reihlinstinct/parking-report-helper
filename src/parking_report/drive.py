@@ -34,17 +34,31 @@ def check_api(base: str) -> str:
     )
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse redirects, like api106 does: the bearer token must not travel on."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        return None
+
+
 class _Client:
     def __init__(self, base: str, token: str) -> None:
         self.base, self.token = base, token
+        # check_api pins the host once; a redirect would replay the Authorization
+        # header to whatever host the response names, so redirects are refused.
+        self._opener = urllib.request.build_opener(NoRedirect())
 
     def _open(self, url: str):
         request = urllib.request.Request(
             url, headers={"Authorization": f"Bearer {self.token}"}
         )
         try:
-            return urllib.request.urlopen(request, timeout=30)  # GET only, no retries
+            return self._opener.open(request, timeout=30)  # GET only, no retries
         except urllib.error.HTTPError as error:
+            if 300 <= error.code < 400:
+                raise ValueError(
+                    f"Drive API redirect refused for {urlparse(url).path}"
+                ) from None
             raise ValueError(
                 f"Drive API error {error.code} for {urlparse(url).path}"
             ) from None
